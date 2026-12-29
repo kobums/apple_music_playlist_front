@@ -123,8 +123,7 @@ export default function PlaylistForm() {
     if (!content.trim()) {
       nextErrors.content = '추가할 곡을 한 줄에 하나씩 입력해 주세요.';
     } else if (isSaveTooLarge(input)) {
-      nextErrors.content =
-        '곡 목록이 너무 깁니다. 한 번에 약 2,000곡까지 저장할 수 있으니 나눠서 저장해 주세요.';
+      nextErrors.content = '곡 목록이 너무 깁니다. 몇 번에 나눠서 저장해 주세요.';
     }
     setFieldErrors(nextErrors);
 
