@@ -3,9 +3,11 @@ import { FiInfo } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
 import {
   fetchPlaylists,
+  isSaveTooLarge,
   savePlaylist,
   SessionExpiredError,
   type Playlist,
+  type SavePlaylistInput,
   type SavePlaylistResult,
 } from '../lib/api';
 import { unauthorizeMusicKit } from '../lib/musickit';
@@ -106,12 +108,23 @@ export default function PlaylistForm() {
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
 
+    const input: SavePlaylistInput = {
+      title: playlistId === NEW_PLAYLIST ? title.trim() : selectedPlaylistName,
+      playlistId: playlistId === NEW_PLAYLIST ? undefined : playlistId,
+      list: content,
+      userToken: musicUserToken ?? '',
+      developerToken: developerToken ?? '',
+    };
+
     const nextErrors: FieldErrors = {};
     if (playlistId === NEW_PLAYLIST && !title.trim()) {
       nextErrors.title = '플레이리스트 제목을 입력해 주세요.';
     }
     if (!content.trim()) {
       nextErrors.content = '추가할 곡을 한 줄에 하나씩 입력해 주세요.';
+    } else if (isSaveTooLarge(input)) {
+      nextErrors.content =
+        '곡 목록이 너무 깁니다. 한 번에 약 2,000곡까지 저장할 수 있으니 나눠서 저장해 주세요.';
     }
     setFieldErrors(nextErrors);
 
@@ -128,13 +141,7 @@ export default function PlaylistForm() {
     setIsSaving(true);
 
     try {
-      const result = await savePlaylist({
-        title: playlistId === NEW_PLAYLIST ? title.trim() : selectedPlaylistName,
-        playlistId: playlistId === NEW_PLAYLIST ? undefined : playlistId,
-        list: content,
-        userToken: musicUserToken ?? '',
-        developerToken: developerToken ?? '',
-      });
+      const result = await savePlaylist(input);
       setSaved(result);
       // The celebration used to fire from `finally`, so a failed save still
       // congratulated the user. It is now tied to a successful response only,

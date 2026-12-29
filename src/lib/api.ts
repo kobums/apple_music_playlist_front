@@ -97,6 +97,18 @@ export interface SavePlaylistInput {
 }
 
 /**
+ * Largest request body the server accepts (`maxBodyBytes` in the backend's
+ * main.go). Anything bigger is refused before CORS headers are added, so the
+ * browser can only report it as "cannot connect" — check before sending.
+ */
+const MAX_REQUEST_BYTES = 128 * 1024;
+
+/** True when the server would refuse this save for being too long. */
+export function isSaveTooLarge(input: SavePlaylistInput): boolean {
+  return new TextEncoder().encode(JSON.stringify(input)).length > MAX_REQUEST_BYTES;
+}
+
+/**
  * Thrown when the server reports that the Music User Token is no longer
  * accepted. The caller must clear the stored tokens and send the user back
  * through sign-in — retrying the same request can never succeed.
